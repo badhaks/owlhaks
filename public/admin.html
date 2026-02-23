@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ALPHA DESK — Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&family=IBM+Plex+Sans+KR:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#050810;--surface:#0b0f1e;--surface2:#111627;--border:#1e2740;--border-bright:#2e3d60;--accent:#00e5ff;--accent2:#7b61ff;--bull:#00d68f;--bear:#ff4d6d;--neutral:#f0b429;--text-primary:#e8eaf6;--text-secondary:#7986cb;--text-muted:#3d4f7c;--font-mono:'Space Mono',monospace;--font-display:'Syne',sans-serif;--font-body:'IBM Plex Sans KR',sans-serif;}
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bg);color:var(--text-primary);font-family:var(--font-body);min-height:100vh;}
+  body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;background-image:linear-gradient(rgba(0,229,255,.012) 1px,transparent 1px),linear-gradient(90deg,rgba(0,229,255,.012) 1px,transparent 1px);background-size:40px 40px;}
+  .topbar{position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 32px;height:56px;background:rgba(5,8,16,.97);border-bottom:1px solid var(--border);backdrop-filter:blur(20px);}
+  .logo{font-family:var(--font-display);font-size:17px;font-weight:800;letter-spacing:.15em;color:var(--accent);text-transform:uppercase;}
+  .logo span{color:var(--text-muted);font-weight:400;}
+  .admin-badge{font-family:var(--font-mono);font-size:9px;padding:3px 10px;border-radius:2px;background:rgba(255,77,109,.15);color:var(--bear);border:1px solid rgba(255,77,109,.3);letter-spacing:.1em;text-transform:uppercase;}
+  .topbar-right{display:flex;align-items:center;gap:12px;font-family:var(--font-mono);font-size:10px;color:var(--text-muted);}
+  .tbtn{font-family:var(--font-mono);font-size:10px;padding:6px 14px;border-radius:2px;border:1px solid var(--border-bright);background:transparent;color:var(--text-secondary);cursor:pointer;letter-spacing:.08em;transition:all .15s;text-transform:uppercase;}
+  .tbtn:hover{border-color:var(--accent);color:var(--accent);}
+  .tbtn.primary{background:var(--accent);color:#050810;border-color:var(--accent);font-weight:700;}
+  .tbtn.primary:hover{background:#33eeff;}
+  .tbtn.danger{border-color:rgba(255,77,109,.4);color:var(--bear);}
+  .tbtn.danger:hover{background:rgba(255,77,109,.15);}
+
+  /* LOGIN */
+  #loginScreen{position:fixed;inset:0;z-index:200;background:var(--bg);display:flex;align-items:center;justify-content:center;}
+  .login-box{background:var(--surface);border:1px solid var(--border-bright);border-radius:6px;padding:40px;width:min(420px,90vw);text-align:center;}
+  .login-box h2{font-family:var(--font-display);font-size:22px;font-weight:800;color:var(--bear);margin-bottom:6px;}
+  .login-box p{font-size:12px;color:var(--text-secondary);margin-bottom:24px;}
+  .pw-input{width:100%;background:var(--surface2);border:1px solid var(--border-bright);border-radius:3px;padding:12px 16px;color:var(--text-primary);font-family:var(--font-mono);font-size:14px;outline:none;margin-bottom:12px;letter-spacing:.1em;transition:border-color .2s;}
+  .pw-input:focus{border-color:var(--accent);}
+  .pw-btn{width:100%;background:var(--accent);border:none;border-radius:3px;padding:12px;font-family:var(--font-display);font-size:13px;font-weight:700;letter-spacing:.1em;color:#050810;cursor:pointer;text-transform:uppercase;}
+  .pw-btn:hover{background:#33eeff;}
+  .pw-error{font-family:var(--font-mono);font-size:11px;color:var(--bear);margin-top:8px;display:none;}
+
+  /* MAIN */
+  #mainScreen{max-width:960px;margin:0 auto;padding:40px 24px 80px;position:relative;z-index:1;display:none;}
+  .section-title{font-family:var(--font-display);font-size:18px;font-weight:800;margin-bottom:16px;color:var(--text-primary);}
+  .section-sub{font-family:var(--font-mono);font-size:10px;color:var(--text-muted);margin-bottom:24px;letter-spacing:.06em;}
+
+  /* ADD FORM */
+  .add-form{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:28px;margin-bottom:32px;}
+  .form-label{font-family:var(--font-mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--text-secondary);margin-bottom:8px;display:block;}
+  .paste-area{width:100%;min-height:280px;background:var(--surface2);border:1px solid var(--border-bright);border-radius:4px;padding:16px;resize:vertical;color:var(--text-primary);font-family:var(--font-body);font-size:13px;line-height:1.7;outline:none;transition:border-color .2s;}
+  .paste-area:focus{border-color:var(--accent);}
+  .paste-area::placeholder{color:var(--text-muted);}
+  .form-actions{display:flex;gap:10px;margin-top:14px;align-items:center;flex-wrap:wrap;}
+  .save-btn{background:var(--accent);border:none;border-radius:3px;padding:12px 28px;font-family:var(--font-display);font-size:13px;font-weight:700;letter-spacing:.1em;color:#050810;cursor:pointer;text-transform:uppercase;transition:background .2s;}
+  .save-btn:hover{background:#33eeff;}
+  .save-btn:disabled{background:var(--border-bright);color:var(--text-muted);cursor:not-allowed;}
+  .preview-area{display:none;margin-top:20px;padding:16px;background:var(--surface2);border:1px solid var(--border);border-radius:4px;}
+  .preview-title{font-family:var(--font-mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--text-secondary);margin-bottom:12px;}
+  .preview-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;}
+  .pv-item{background:var(--surface);border:1px solid var(--border);border-radius:3px;padding:10px 12px;}
+  .pv-label{font-family:var(--font-mono);font-size:8px;letter-spacing:.1em;text-transform:uppercase;color:var(--text-muted);margin-bottom:4px;}
+  .pv-value{font-family:var(--font-mono);font-size:13px;font-weight:700;color:var(--text-primary);}
+
+  /* LIST */
+  .admin-list{display:flex;flex-direction:column;gap:10px;}
+  .admin-item{display:flex;align-items:center;justify-content:space-between;gap:16px;background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:14px 18px;transition:border-color .15s;}
+  .admin-item:hover{border-color:var(--border-bright);}
+  .ai-left{display:flex;align-items:center;gap:16px;}
+  .ai-ticker{font-family:var(--font-display);font-size:18px;font-weight:800;color:var(--accent);}
+  .ai-meta{font-size:12px;color:var(--text-secondary);}
+  .ai-date{font-family:var(--font-mono);font-size:10px;color:var(--text-muted);}
+  .ai-right{display:flex;gap:8px;align-items:center;}
+  .verdict-badge{font-family:var(--font-mono);font-size:9px;font-weight:700;letter-spacing:.12em;padding:3px 8px;border-radius:2px;text-transform:uppercase;}
+  .vb-buy{background:rgba(0,214,143,.15);color:var(--bull);border:1px solid rgba(0,214,143,.4);}
+  .vb-hold{background:rgba(240,180,41,.15);color:var(--neutral);border:1px solid rgba(240,180,41,.4);}
+  .vb-sell{background:rgba(255,77,109,.15);color:var(--bear);border:1px solid rgba(255,77,109,.4);}
+
+  /* TOAST */
+  .toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:var(--surface);border:1px solid var(--accent);color:var(--accent);font-family:var(--font-mono);font-size:11px;padding:11px 22px;border-radius:4px;z-index:999;opacity:0;transition:opacity .3s;pointer-events:none;letter-spacing:.08em;white-space:nowrap;}
+  .toast.show{opacity:1;}
+  .empty-admin{text-align:center;padding:40px;font-family:var(--font-mono);font-size:11px;color:var(--text-muted);}
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+
+<!-- LOGIN -->
+<div id="loginScreen">
+  <div class="login-box">
+    <h2>🔒 ADMIN</h2>
+    <p>관리자 비밀번호를 입력하세요</p>
+    <input type="password" class="pw-input" id="pwInput" placeholder="비밀번호" />
+    <button class="pw-btn" onclick="login()">로그인</button>
+    <div class="pw-error" id="pwError">⚠ 비밀번호가 틀렸습니다</div>
+  </div>
+</div>
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <div class="logo">ALPHA<span>DESK</span> <span class="admin-badge" style="margin-left:12px">ADMIN</span></div>
+  <div class="topbar-right">
+    <span id="clock">--:--:--</span>
+    <a href="/" class="tbtn" target="_blank">공개 포털 보기 →</a>
+    <button class="tbtn danger" onclick="logout()">로그아웃</button>
+  </div>
+</header>
+
+<!-- MAIN -->
+<div id="mainScreen">
+
+  <!-- ADD FORM -->
+  <div class="add-form">
+    <div class="section-title">+ 새 분석 리포트 추가</div>
+    <div class="section-sub">// Grok / Claude 분석 텍스트 붙여넣기 → 자동 파싱 → 공개 포털에 게시</div>
+    <label class="form-label">분석 텍스트</label>
+    <textarea class="paste-area" id="pasteArea" oninput="livePreview()"
+      placeholder="Grok이나 Claude로 생성한 IB 분석 텍스트를 여기에 붙여넣으세요..."></textarea>
+
+    <!-- 미리보기 -->
+    <div class="preview-area" id="previewArea">
+      <div class="preview-title">PARSED PREVIEW</div>
+      <div class="preview-grid">
+        <div class="pv-item"><div class="pv-label">종목명</div><div class="pv-value" id="pvTicker">—</div></div>
+        <div class="pv-item"><div class="pv-label">현재가</div><div class="pv-value" id="pvPrice">—</div></div>
+        <div class="pv-item"><div class="pv-label">업사이드</div><div class="pv-value" id="pvUpside" style="color:var(--bull)">—</div></div>
+        <div class="pv-item"><div class="pv-label">공정가치</div><div class="pv-value" id="pvFair">—</div></div>
+        <div class="pv-item"><div class="pv-label">투자의견</div><div class="pv-value" id="pvVerdict">—</div></div>
+        <div class="pv-item"><div class="pv-label">파싱된 항목</div><div class="pv-value" id="pvCount">—</div></div>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button class="save-btn" id="saveBtn" onclick="saveAnalysis()">공개 포털에 게시 ▶</button>
+      <button class="tbtn" onclick="document.getElementById('pasteArea').value='';document.getElementById('previewArea').style.display='none'">초기화</button>
+      <button class="tbtn" onclick="loadSample()">샘플 로드</button>
+    </div>
+  </div>
+
+  <!-- 관리 목록 -->
+  <div class="section-title">게시된 분석 리포트</div>
+  <div class="admin-list" id="adminList">
+    <div class="empty-admin">로딩 중...</div>
+  </div>
+
+</div>
+
+<script>
+// ── CLOCK ──
+setInterval(()=>{document.getElementById('clock').textContent=new Date().toLocaleTimeString('ko-KR',{hour12:false});},1000);
+
+// ── TOAST ──
+function toast(msg,ms=2500){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),ms);}
+
+// ── AUTH ──
+let ADMIN_PW='';
+
+async function login(){
+  const pw=document.getElementById('pwInput').value.trim();
+  if(!pw)return;
+  // 비밀번호 검증: 더미 저장 요청으로 확인
+  try{
+    const r=await fetch('/api/save',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({password:pw,data:{id:'__test__',ticker:'TEST',savedAt:new Date().toISOString()}})});
+    const j=await r.json();
+    if(j.ok||r.status!==401){
+      // 저장된 테스트 데이터 삭제
+      await fetch('/api/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:pw,id:'__test__'})}).catch(()=>{});
+      ADMIN_PW=pw;
+      document.getElementById('loginScreen').style.display='none';
+      document.getElementById('mainScreen').style.display='block';
+      loadAdminList();
+    }else{
+      document.getElementById('pwError').style.display='block';
+    }
+  }catch(e){document.getElementById('pwError').textContent='⚠ 서버 연결 오류: '+e.message;document.getElementById('pwError').style.display='block';}
+}
+
+function logout(){ADMIN_PW='';document.getElementById('loginScreen').style.display='flex';document.getElementById('mainScreen').style.display='none';}
+
+document.getElementById('pwInput').addEventListener('keydown',e=>{if(e.key==='Enter')login();});
+document.addEventListener('keydown',e=>{if(e.ctrlKey&&e.key==='Enter')saveAnalysis();});
+
+// ── PARSER (same as public) ──
+function parseText(text){
+  const lines=text.split('\n').map(l=>l.trim()).filter(Boolean);
+  const data={ticker:'',code:'',name:'',verdict:'',currentPrice:'',fairValue:'',upside:'',verdictType:'hold',keyPoints:[],scenarios:[],weightedPrice:'',weightedUpside:'',oneLineVerdict:'',deals:[],events:[],assumptions:[],checklist:[],additional:[],raw:text};
+  data.ticker=lines[0]||'';
+  const codeM=text.match(/\[(KRX|NASDAQ|NYSE|KOSPI|KOSDAQ)[:\s]*([^\]]+)\]/i);
+  if(codeM) data.code=codeM[0].replace(/[\[\]]/g,'');
+  if(lines[1]&&!lines[1].startsWith('[')&&!lines[1].startsWith('▲')&&!lines[1].startsWith('•')) data.name=lines[1];
+  const priceM=text.match(/현재\s*주가[^\n₩$]*[₩$]?([\d,]+)/i)||text.match(/CURRENT PRICE[^\n₩$]*[₩$]?([\d,]+)/i)||text.match(/[₩$]([\d,]{4,})\s*\[실제/);
+  if(priceM) data.currentPrice=priceM[1].replace(/,/g,'');
+  const fairM=text.match(/공정가치[^\n₩$]*[₩$]?([\d,]+)/i)||text.match(/FAIR VALUE[^\n₩$]*[₩$]?([\d,]+)/i)||text.match(/analyst consensus[^\n₩$]*[₩$]?([\d,]+)/i);
+  if(fairM) data.fairValue=fairM[1].replace(/,/g,'');
+  const uM=text.match(/\+?([\d.]+)%\s*[Uu]pside/i)||text.match(/▲\s*\+?([\d.]+)%/);
+  if(uM) data.upside='+'+uM[1]+'%';
+  const vM=text.match(/ONE-LINE VERDICT\n(.+?)(?=\n[🎯■\n])/s)||text.match(/한\s*줄\s*판단[:\s]*"?(.+?)"?\n/);
+  if(vM) data.verdict=vM[1].trim();
+  const vt=(data.verdict+text).toLowerCase();
+  data.verdictType=vt.includes('buy')||vt.includes('매수')?'buy':vt.includes('sell')||vt.includes('매도')?'sell':'hold';
+  const kpLabels=['최종 판단','DCF 인사이트','Comps 인사이트','시나리오 핵심','가장 중요한 변수','시장이 놓치는 것','최대 리스크','딜 레이더','업사이드 촉매','액션 아이템'];
+  ['①','②','③','④','⑤','⑥','⑦','⑧','⑨','⑩'].forEach((n,i)=>{const re=new RegExp(`${n}[^①②③④⑤⑥⑦⑧⑨⑩\\n]+`,'g');const m=text.match(re);if(m&&m[0]) data.keyPoints.push({num:n,title:kpLabels[i]||'',text:m[0].replace(n,'').replace(/^[\s\-—]+/,'').trim()});});
+  const sRe=/(Bull|Base|Bear)\s*([\d.]+)%[^\n₩$]*[₩$]?([\d,]+)/gi;let sm;while((sm=sRe.exec(text))!==null) data.scenarios.push({label:sm[1],pct:parseFloat(sm[2]),price:sm[3].replace(/,/g,'')});
+  const wM=text.match(/확률가중\s*적정가[:\s]*[₩$]?([\d,]+)/);if(wM) data.weightedPrice=wM[1].replace(/,/g,'');
+  const wuM=text.match(/\+([\d.]+)%\s*업사이드/)||text.match(/현\s*주가\s*대비[:\s]*\+?([\d.]+)%/);if(wuM) data.weightedUpside='+'+wuM[1]+'%';
+  const olM=text.match(/한\s*줄\s*판단[:\s]*"?([^"\n]+)"?/);if(olM) data.oneLineVerdict=olM[1].trim();
+  const dSec=text.match(/Deal Radar([\s\S]+?)(?=\n[🎯■⑩확률So What추가]|$)/i);
+  if(dSec) dSec[1].split('\n').filter(l=>l.trim().startsWith('•')).forEach(l=>{const clean=l.replace(/^•\s*/,'');const di=clean.indexOf('—');const title=di>-1?clean.slice(0,di).trim():clean;const meta=di>-1?clean.slice(di+1).trim():'';const type=/공식/.test(meta)?'official':/루머/.test(meta)?'rumor':'review';const impact=meta.match(/밸류에이션\s*임팩트[:\s]*(.+)/)?.[1]||'';data.deals.push({title,meta,type,impact});});
+  const eSec=text.match(/이벤트별\s*주가\s*영향([\s\S]+?)(?=\n[가정프레임워크신뢰추가📋]|$)/);
+  if(eSec) eSec[1].split('\n').filter(l=>l.trim().startsWith('•')).forEach(l=>{const pM=l.match(/([+-][\d.]+)%/);const aM=l.match(/\(([+-][₩$][\d,.]+\/주)\)/);const desc=l.replace(/^•\s*/,'').replace(/→.+$/,'').trim();data.events.push({desc,pct:pM?pM[1]+'%':'',abs:aM?aM[1]:'',positive:pM?parseFloat(pM[1])>0:true});});
+  const aSec=text.match(/가정\s*테이블([\s\S]+?)(?=\n[신뢰추가📋■🎯]|$)/);
+  if(aSec) aSec[1].split('\n').filter(l=>l.includes(':')||l.includes('|')).forEach(l=>{const parts=l.split(/[|:]/).map(p=>p.trim()).filter(Boolean);if(parts.length>=2) data.assumptions.push({item:parts[0],value:parts[1],basis:parts[2]||'',sensitivity:parts[3]||''});});
+  const cSec=text.match(/신뢰도\s*체크리스트([\s\S]+?)(?=\n[추가■🎯$]|$)/);
+  if(cSec) cSec[1].split('\n').filter(l=>l.includes(':')&&l.length>5).forEach(l=>{const ci=l.indexOf(':');if(ci>-1){const label=l.slice(0,ci).replace(/^[•\s*]+/,'').trim();const val=l.slice(ci+1).trim();data.checklist.push({label,val,warn:/한계|불확실|Top 3/.test(label)});}});
+  const addSec=text.match(/추가\s*분석\s*가능([\s\S]+?)(?=$)/);
+  if(addSec) addSec[1].split('\n').filter(l=>l.match(/^[①②③④⑤⑥⑦⑧⑨⑩\d\-•]/)).forEach(l=>data.additional.push(l.replace(/^[①②③④⑤⑥⑦⑧⑨⑩\d.\-•\s]+/,'').trim()));
+  return data;
+}
+
+// ── LIVE PREVIEW ──
+function livePreview(){
+  const text=document.getElementById('pasteArea').value.trim();
+  if(text.length<20){document.getElementById('previewArea').style.display='none';return;}
+  const d=parseText(text);
+  document.getElementById('previewArea').style.display='block';
+  document.getElementById('pvTicker').textContent=d.ticker||'—';
+  document.getElementById('pvPrice').textContent=d.currentPrice?'₩'+Number(d.currentPrice).toLocaleString('ko-KR'):'—';
+  document.getElementById('pvFair').textContent=d.fairValue?'₩'+Number(d.fairValue).toLocaleString('ko-KR'):'—';
+  document.getElementById('pvUpside').textContent=d.upside||'—';
+  document.getElementById('pvVerdict').textContent=d.verdictType.toUpperCase();
+  const cnt=[d.keyPoints.length?`Key Points ${d.keyPoints.length}개`:'',d.scenarios.length?`시나리오 ${d.scenarios.length}개`:'',d.deals.length?`딜 ${d.deals.length}개`:'',d.events.length?`이벤트 ${d.events.length}개`:''].filter(Boolean).join(' · ');
+  document.getElementById('pvCount').textContent=cnt||'—';
+}
+
+// ── SAVE ──
+async function saveAnalysis(){
+  const text=document.getElementById('pasteArea').value.trim();
+  if(!text){toast('⚠ 텍스트를 붙여넣어 주세요!');return;}
+  const btn=document.getElementById('saveBtn');
+  btn.disabled=true;btn.textContent='게시 중...';
+  try{
+    const data=parseText(text);
+    const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    data.id=id;data.savedAt=new Date().toISOString();
+    const r=await fetch('/api/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:ADMIN_PW,data})});
+    const j=await r.json();
+    if(!j.ok) throw new Error(j.error);
+    toast('✓ 공개 포털에 게시 완료!');
+    document.getElementById('pasteArea').value='';
+    document.getElementById('previewArea').style.display='none';
+    loadAdminList();
+  }catch(e){
+    if(e.message.includes('비밀번호')){logout();}
+    toast('⚠ 오류: '+e.message);
+  }finally{btn.disabled=false;btn.textContent='공개 포털에 게시 ▶';}
+}
+
+// ── ADMIN LIST ──
+async function loadAdminList(){
+  const list=document.getElementById('adminList');
+  try{
+    const r=await fetch('/api/list');
+    const j=await r.json();
+    if(!j.ok) throw new Error(j.error);
+    if(!j.data.length){list.innerHTML='<div class="empty-admin">게시된 분석이 없습니다</div>';return;}
+    list.innerHTML=j.data.map(item=>{
+      const vt=item.verdictType||'hold';
+      const vcls=vt==='buy'?'vb-buy':vt==='sell'?'vb-sell':'vb-hold';
+      const dt=new Date(item.savedAt).toLocaleString('ko-KR',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
+      const price=item.currentPrice?'₩'+Number(item.currentPrice).toLocaleString('ko-KR'):'';
+      return `<div class="admin-item">
+        <div class="ai-left">
+          <div class="ai-ticker">${item.ticker||'—'}</div>
+          <div>
+            <div class="ai-meta">${item.name||''} ${price?'· '+price:''} ${item.upside?'· '+item.upside:''}</div>
+            <div class="ai-date">${dt}</div>
+          </div>
+        </div>
+        <div class="ai-right">
+          <span class="verdict-badge ${vcls}">${vt.toUpperCase()}</span>
+          <button class="tbtn" onclick="copyLink('${item.id}')">🔗 링크</button>
+          <button class="tbtn danger" onclick="deleteItem('${item.id}','${item.ticker}')">삭제</button>
+        </div>
+      </div>`;
+    }).join('');
+  }catch(e){list.innerHTML=`<div class="empty-admin">로딩 실패: ${e.message}</div>`;}
+}
+
+function copyLink(id){
+  const url=location.origin+'/?id='+id;
+  navigator.clipboard.writeText(url).then(()=>toast('✓ 링크 복사! 공유하세요 🔗'));
+}
+
+async function deleteItem(id,ticker){
+  if(!confirm(`[${ticker}] 분석을 삭제하시겠습니까?`))return;
+  try{
+    const r=await fetch('/api/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:ADMIN_PW,id})});
+    const j=await r.json();
+    if(!j.ok) throw new Error(j.error);
+    toast('삭제 완료');
+    loadAdminList();
+  }catch(e){toast('⚠ 삭제 실패: '+e.message);}
+}
+
+const SAMPLE=`SK하이닉스
+글로벌 반도체 메모리 리더
+[KRX: 000660]
+[CURRENT PRICE (현재 주가)]
+₩894,000 [실제, 2026-02-19]
+[FAIR VALUE (EST.)]
+₩1,127,175 [실제, analyst consensus]
+▲ +26.08% Upside
+ONE-LINE VERDICT
+현재 주가는 AI HBM 수요 프리미엄 반영하나 수요 둔화 리스크 상존. Selective Buy.
+🎯 SK하이닉스 분석 핵심 인사이트 10 Key Points
+① 종합 판단 — AI/반도체 리더십으로 undervalued, 단기 수요 둔화 리스크.
+② DCF 인사이트 — 2026 매출 ₩214.37조 기반, WACC 상승 시 가치 15% 하락.
+③ Comps 인사이트 — 피어 EV/EBITDA 14x, ₩1,200,000+ potential.
+④ 시나리오 핵심 — Bull: ₩1,500,000; Base: ₩1,127,000; Bear: ₩800,000
+⑤ 가장 중요한 변수 — AI 메모리 수요 지속성
+⑥ 시장이 놓치고 있는 것 — 에너지 스토리지 성장 과소평가
+⑦ 최대 리스크 — 글로벌 무역 관세 + capex 증가
+⑧ 딜 레이더 — 실리콘밸리 AI 투자 회사 설립 긍정
+⑨ 업사이드 촉매 + 신뢰도 — Q1 2026 HBM 업데이트
+⑩ 액션 아이템 — 3월 earnings + AI 투자 진행 점검
+🔍 Deal Radar
+• 실리콘 밸리 AI 투자 회사 설립 ($10B) — 공식발표, 밸류에이션 임팩트 긍정
+확률 가중 적정가
+Bull 35% × ₩1,500,000 = ₩525,000
+Base 45% × ₩1,127,000 = ₩507,150
+Bear 20% × ₩800,000 = ₩160,000
+→ 확률가중 적정가: ₩1,192,150/주
+→ 현 주가 대비: +33.3% 업사이드
+한 줄 판단: "AI HBM 수요 성공 확률 50% 이하면 비싸다."
+이벤트별 주가 영향
+• Q1 2026 earnings positive → +20% (+₩178,800/주)
+• 글로벌 무역 관세 심화 → -25% (-₩223,500/주)
+가정 테이블
+WACC: 9.5% | Beta 1.0 기반 | ±1% 시 ±10%
+터미널 성장률: 3% | 반도체 산업 평균 | ±1% 시 ±15%
+신뢰도 체크리스트
+출처: Yahoo Finance, 회사 IR
+한계: Q1 2026 미반영`;
+function loadSample(){document.getElementById('pasteArea').value=SAMPLE;livePreview();}
+</script>
+</body>
+</html>
